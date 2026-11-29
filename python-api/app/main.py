@@ -12,7 +12,7 @@ class PredictionRequest(BaseModel):
     type: str = Field(..., pattern="^(dificil|media|facil)$")
 
 class PredictionResponse(BaseModel):
-    predicted_grade: float
+    predicted_grade: int
 
 
 

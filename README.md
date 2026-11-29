@@ -105,7 +105,7 @@ PowerShell:
 Invoke-RestMethod -Method Post -Uri http://localhost:8080/students -ContentType "application/json" -Body '{"name":"Ana","studyHours":5}'
 Invoke-RestMethod -Uri http://localhost:8080/students
 Invoke-RestMethod -Uri http://localhost:8080/students/1/prediction
-Invoke-RestMethod -Method Put -Uri http://localhost:8080/students/1 -ContentType "application/json" -Body '{"name":"Ana","studyHours":6}'
+Invoke-RestMethod -Method Put -Uri http://localhost:8080/students/1 -ContentType "application/json" -Body '{"name":"Ana","studyHours":6,"enrollments":[]}'
 Invoke-RestMethod -Method Delete -Uri http://localhost:8080/students/1
 ```
 
@@ -115,9 +115,11 @@ Bash:
 curl -X POST http://localhost:8080/students -H 'Content-Type: application/json' -d '{"name":"Ana","studyHours":5}'
 curl http://localhost:8080/students
 curl http://localhost:8080/students/1/prediction
-curl -X PUT http://localhost:8080/students/1 -H 'Content-Type: application/json' -d '{"name":"Ana","studyHours":6}'
+curl -X PUT http://localhost:8080/students/1 -H 'Content-Type: application/json' -d '{"name":"Ana","studyHours":6,"enrollments":[]}'
 curl -X DELETE http://localhost:8080/students/1
 ```
+
+`PUT /students/{id}` exige el campo `enrollments`, porque la lista recibida sustituye a las matrículas guardadas: si falta, Java responde `400`. Para dejar al estudiante sin matrículas se envía `"enrollments": []`.
 
 Para llamar directamente a Python mientras se explica la separación entre servicios:
 

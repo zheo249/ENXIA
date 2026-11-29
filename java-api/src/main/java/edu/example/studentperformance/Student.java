@@ -23,13 +23,6 @@ public class Student {
         this.enrollments = new ArrayList<>();
     }
 
-    public Student(int id, String name, double studyHours, List<Enrollment> enrollments) {
-        this.id = id;
-        this.name = name;
-        this.studyHours = studyHours;
-        this.enrollments = enrollments != null ? enrollments : new ArrayList<>();
-    }
-
     public int getId() {
         return id;
     }

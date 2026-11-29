@@ -412,9 +412,21 @@ public class StudentController implements HttpHandler {
             //
             // Después, StudentService actualiza al estudiante
             // utilizando el identificador indicado en la URL.
+            JsonObject body = gson.fromJson(
+                    new InputStreamReader(exchange.getRequestBody(), StandardCharsets.UTF_8),
+                    JsonObject.class
+            );
+            if (body == null || !body.has("enrollments") || body.get("enrollments").isJsonNull()) {
+                sendError(
+                        exchange,
+                        400,
+                        "The enrollments field is required. Use [] to remove all enrollments"
+                );
+                return;
+            }
             Student updatedStudent = service.updateStudent(
                     id,
-                    readStudent(exchange)
+                    gson.fromJson(body, Student.class)
             );
 
             // Si el servicio devuelve null, los nuevos datos

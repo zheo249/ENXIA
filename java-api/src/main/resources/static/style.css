@@ -80,6 +80,10 @@ select {
 .enrollment-hours-input {
     width: 110px !important;
 }
+/* Esto permite al usuario introducir la nota, igual no es necesario */
+.enrollment-grade-input {
+    width: 90px !important;
+}
 
 .enrollment-list {
     margin: 6px 0 8px 18px;
