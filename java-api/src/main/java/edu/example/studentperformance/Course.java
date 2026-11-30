@@ -12,12 +12,6 @@ public class Course {
     public Course() {
     }
 
-    public Course(String name, String startDate, String endDate) {
-        this.name = name;
-        this.startDate = startDate;
-        this.endDate = endDate;
-    }
-
     public Course(int id, String name, String startDate, String endDate) {
         this.id = id;
         this.name = name;

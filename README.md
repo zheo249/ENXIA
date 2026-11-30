@@ -105,7 +105,7 @@ PowerShell:
 Invoke-RestMethod -Method Post -Uri http://localhost:8080/students -ContentType "application/json" -Body '{"name":"Ana","studyHours":5}'
 Invoke-RestMethod -Uri http://localhost:8080/students
 Invoke-RestMethod -Uri http://localhost:8080/students/1/prediction
-Invoke-RestMethod -Method Put -Uri http://localhost:8080/students/1 -ContentType "application/json" -Body '{"name":"Ana","studyHours":6}'
+Invoke-RestMethod -Method Put -Uri http://localhost:8080/students/1 -ContentType "application/json" -Body '{"name":"Ana","studyHours":6,"enrollments":[]}'
 Invoke-RestMethod -Method Delete -Uri http://localhost:8080/students/1
 ```
 
@@ -115,17 +115,35 @@ Bash:
 curl -X POST http://localhost:8080/students -H 'Content-Type: application/json' -d '{"name":"Ana","studyHours":5}'
 curl http://localhost:8080/students
 curl http://localhost:8080/students/1/prediction
-curl -X PUT http://localhost:8080/students/1 -H 'Content-Type: application/json' -d '{"name":"Ana","studyHours":6}'
+curl -X PUT http://localhost:8080/students/1 -H 'Content-Type: application/json' -d '{"name":"Ana","studyHours":6,"enrollments":[]}'
 curl -X DELETE http://localhost:8080/students/1
 ```
+
+`PUT /students/{id}` exige el campo `enrollments`, porque la lista recibida sustituye a las matrículas guardadas: si falta, Java responde `400`. Para dejar al estudiante sin matrículas se envía `"enrollments": []`.
 
 Para llamar directamente a Python mientras se explica la separación entre servicios:
 
 ```powershell
-Invoke-RestMethod -Method Post -Uri http://localhost:8000/predict -ContentType "application/json" -Body '{"study_hours":5}'
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/predict -ContentType "application/json" -Body '{"study_hours":50,"type":"media"}'
 ```
 
-El resultado es `7.5`. Se obtiene mediante la fórmula didáctica ficticia `min(10, study_hours * 1.5)` y no procede de un modelo entrenado ni constituye una predicción científicamente válida.
+El resultado es `5.0` (la nota va de 0 a 10). Se obtiene mediante la fórmula didáctica ficticia `min(10, study_hours * factor)`, donde `factor` depende de la dificultad (`dificil` = 0,08; `media` = 0,10; `facil` = 0,12), así que en una asignatura media hacen falta 100 horas para llegar a un 10. No procede de un modelo entrenado ni constituye una predicción científicamente válida.
+
+## Servicio de informes (HU-05)
+
+Los informes los genera un segundo microservicio Python, `report-api`, independiente del de predicciones. Para ejecutarlo en local, en una tercera terminal:
+
+```bash
+cd report-api
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --reload --port 8001
+```
+
+Con `docker compose up --build` se inicia junto al resto (`report-service`, puerto 8001). Ejemplo: `POST http://localhost:8001/reports/csv` (o `/reports/json`) con `{"student":{"id":1,"name":"Ana"},"records":[{"name":"Física","academic_year":"2025/2026","study_hours":40,"score":3.2}]}`.
+
+Java y Python llaman distinto a los datos (`enrollments` / `records`, `subjectName` / `name`, `courseName` / `academic_year`, `grade` / `score`), así que `PythonReportAdapter` los traduce. Implementa la interfaz `ReportGenerator` y usa `ReportClient` para hablar con Python.
 
 ## Puntos de control didácticos
 

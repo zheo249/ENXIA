@@ -21,12 +21,14 @@ GET http://localhost:8080/students/1
 ###
 
 ### Update a student
+# "enrollments" es obligatorio al modificar: [] deja al estudiante sin matrículas.
 PUT http://localhost:8080/students/1
 Content-Type: application/json
 
 {
     "name": "Ana",
-    "studyHours": 8
+    "studyHours": 8,
+    "enrollments": []
 }
 
 ###
