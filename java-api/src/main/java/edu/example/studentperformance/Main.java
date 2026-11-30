@@ -11,6 +11,9 @@ import java.net.InetSocketAddress;
 public class Main {
     public static void main(String[] args) throws IOException {
 
+        // Obtenemos la configuracion centralizada.
+        AppConfig config = AppConfig.getInstance();
+
         // Las dependencias se conectan de forma explícita para mostrar la relación entre capas.
         Database database = new Database();
         StudentRepository repository = new StudentRepository(database);
@@ -18,12 +21,7 @@ public class Main {
         CourseRepository courseRepository = new CourseRepository(database);
 
         // en desarrollo local se utiliza localhost.
-        String predictionServiceUrl = System.getenv("PYTHON_SERVICE_URL");
-        if (predictionServiceUrl == null) {
-            predictionServiceUrl = "http://localhost:8000";
-        } else if (predictionServiceUrl.isBlank()) {
-            predictionServiceUrl = "http://localhost:8000";
-        }
+        String predictionServiceUrl = config.getPredictionServiceUrl();
         PredictionClient predictionClient = new PredictionClient(predictionServiceUrl);
         StudentService service = new StudentService(repository, subjectRepository, courseRepository, predictionClient);
         StudentController controller = new StudentController(service);
