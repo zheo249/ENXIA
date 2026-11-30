@@ -124,10 +124,10 @@ curl -X DELETE http://localhost:8080/students/1
 Para llamar directamente a Python mientras se explica la separación entre servicios:
 
 ```powershell
-Invoke-RestMethod -Method Post -Uri http://localhost:8000/predict -ContentType "application/json" -Body '{"study_hours":5}'
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/predict -ContentType "application/json" -Body '{"study_hours":50,"type":"media"}'
 ```
 
-El resultado es `7.5`. Se obtiene mediante la fórmula didáctica ficticia `min(10, study_hours * 1.5)` y no procede de un modelo entrenado ni constituye una predicción científicamente válida.
+El resultado es `5.0` (la nota va de 0 a 10). Se obtiene mediante la fórmula didáctica ficticia `min(10, study_hours * factor)`, donde `factor` depende de la dificultad (`dificil` = 0,08; `media` = 0,10; `facil` = 0,12), así que en una asignatura media hacen falta 100 horas para llegar a un 10. No procede de un modelo entrenado ni constituye una predicción científicamente válida.
 
 ## Puntos de control didácticos
 

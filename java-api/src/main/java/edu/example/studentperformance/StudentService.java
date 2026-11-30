@@ -153,7 +153,7 @@ public class StudentService {
                 }
                 Double grade = enrollment.getGrade();
                 if (grade != null && (!Double.isFinite(grade)
-                        || grade < 0 || grade > 100 || grade != Math.rint(grade))) {
+                        || grade < 0 || grade > 10)) {
                     return false;
                 }
                 if (Double.isNaN(enrollment.getStudyHours()) || enrollment.getStudyHours() < 0) {

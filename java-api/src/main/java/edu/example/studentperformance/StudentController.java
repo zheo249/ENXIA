@@ -550,11 +550,11 @@ private void handlePrediction(
             // {
             //     "id": 1,
             //     "name": "Ana",
-            //     "studyHours": 5,
-            //     "predictedGrade": 72.0,
+            //     "studyHours": 70,
+            //     "predictedGrade": 3.2,
             //     "predictions": [
-            //         { "subjectId": 1, "subjectName": "Física", "difficulty": "dificil", "studyHours": 4, "predictedGrade": 56.0 },
-            //         { "subjectId": 2, "subjectName": "Historia", "difficulty": "facil", "studyHours": 3, "predictedGrade": 84.0 }
+            //         { "subjectId": 1, "subjectName": "Física", "difficulty": "dificil", "studyHours": 40, "predictedGrade": 3.2 },
+            //         { "subjectId": 2, "subjectName": "Historia", "difficulty": "facil", "studyHours": 30, "predictedGrade": 3.6 }
             //     ]
             // }
             sendJson(exchange, 200, gson.toJson(response));

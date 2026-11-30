@@ -55,8 +55,8 @@ public class EnrollmentService {
 
     private void validateGrade(Double grade) {
         if (grade != null && (!Double.isFinite(grade)
-                || grade < 0 || grade > 100 || grade != Math.rint(grade))) {
-            throw new IllegalArgumentException("La calificación debe ser un número entero entre 0 y 100");
+                || grade < 0 || grade > 10)) {
+            throw new IllegalArgumentException("La calificación debe ser un número entre 0 y 10 (se permiten decimales)");
         }
     }
 }
