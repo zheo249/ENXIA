@@ -129,6 +129,22 @@ Invoke-RestMethod -Method Post -Uri http://localhost:8000/predict -ContentType "
 
 El resultado es `5.0` (la nota va de 0 a 10). Se obtiene mediante la fórmula didáctica ficticia `min(10, study_hours * factor)`, donde `factor` depende de la dificultad (`dificil` = 0,08; `media` = 0,10; `facil` = 0,12), así que en una asignatura media hacen falta 100 horas para llegar a un 10. No procede de un modelo entrenado ni constituye una predicción científicamente válida.
 
+## Servicio de informes (HU-05)
+
+Los informes los genera un segundo microservicio Python, `report-api`, independiente del de predicciones. Para ejecutarlo en local, en una tercera terminal:
+
+```bash
+cd report-api
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --reload --port 8001
+```
+
+Con `docker compose up --build` se inicia junto al resto (`report-service`, puerto 8001). Ejemplo: `POST http://localhost:8001/reports/csv` (o `/reports/json`) con `{"student":{"id":1,"name":"Ana"},"records":[{"name":"Física","academic_year":"2025/2026","study_hours":40,"score":3.2}]}`.
+
+Java y Python llaman distinto a los datos (`enrollments` / `records`, `subjectName` / `name`, `courseName` / `academic_year`, `grade` / `score`), así que `PythonReportAdapter` los traduce. Implementa la interfaz `ReportGenerator` y usa `ReportClient` para hablar con Python.
+
 ## Puntos de control didácticos
 
 1. **REST básico:** comienza con `Student`, un `HttpServer` de Java, un `HashMap` y las operaciones de colección `GET /students` y `POST /students`. Utiliza los ejemplos de la API para explicar JSON, los métodos HTTP y los códigos de estado.

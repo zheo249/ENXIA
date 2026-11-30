@@ -32,6 +32,16 @@ services:
       - "8000:8000"
     restart: unless-stopped
 
+  # Microservicio de informes (HU-05). Independiente del servicio de predicciones.
+  # Dentro de Docker escucha en el 8000; en el equipo se publica en el 8001.
+  report-service:
+    build:
+      context: ./report-api
+      dockerfile: Dockerfile
+    ports:
+      - "8001:8000"
+    restart: unless-stopped
+
   java-api:
     build:
       context: ./java-api
@@ -40,11 +50,14 @@ services:
       - "8080:8080"
     environment:
       PYTHON_SERVICE_URL: http://python-service:8000
+      REPORT_SERVICE_URL: http://report-service:8000
       DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-studentdb}?useUnicode=true&characterEncoding=utf8&allowPublicKeyRetrieval=true&useSSL=false
       DB_USER: ${MYSQL_USER:-student}
       DB_PASSWORD: ${MYSQL_PASSWORD:-studentpass}
     depends_on:
       python-service:
+        condition: service_started
+      report-service:
         condition: service_started
       mysql:
         condition: service_healthy
