@@ -19,6 +19,8 @@
                     data-tab="subjects" aria-controls="tab-subjects" aria-selected="false">Subjects</button>
             <button type="button" class="tab-button" role="tab" id="tab-btn-courses"
                     data-tab="courses" aria-controls="tab-courses" aria-selected="false">Courses</button>
+            <button type="button" class="tab-button" role="tab" id="tab-btn-reports"
+                    data-tab="reports" aria-controls="tab-reports" aria-selected="false">Reports</button>
         </nav>
 
         <div id="tab-students" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-students">
@@ -111,6 +113,30 @@
         <section class="panel">
             <h2>Academic courses</h2>
             <div id="course-list"></div>
+        </section>
+        </div>
+
+        <div id="tab-reports" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-reports">
+        <section class="panel">
+            <h2>Academic report</h2>
+            <p class="muted">Select a student and a format to download their full academic history (enrollments, courses, study hours and grades).</p>
+            <form id="report-form">
+                <label for="report-student">Student</label>
+                <select id="report-student" required>
+                    <option value="">-- Select --</option>
+                </select>
+
+                <label for="report-format">Format</label>
+                <select id="report-format" required>
+                    <option value="csv">CSV</option>
+                    <option value="json">JSON</option>
+                </select>
+
+                <div class="form-actions">
+                    <button type="submit">Download report</button>
+                </div>
+            </form>
+            <p id="report-message" role="status"></p>
         </section>
         </div>
     </main>

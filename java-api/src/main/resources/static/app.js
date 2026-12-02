@@ -60,6 +60,7 @@ async function loadStudents() {
         const students = await response.json();
         currentStudents = students;
         renderStudents(students);
+        renderReportStudentOptions(students);
     } catch (error) {
         showMessage("Could not load students.", true);
     }
@@ -868,3 +869,115 @@ for (const button of tabButtons) {
 
 // Al abrir la página, mostramos la pestaña indicada en la URL (o Students).
 showTab(window.location.hash.replace("#", "") || "students");
+
+
+// ============================================================
+// 5. INFORMES ACADÉMICOS (HU-06)
+// ============================================================
+
+const reportForm = document.getElementById("report-form");
+const reportStudentSelect = document.getElementById("report-student");
+const reportFormatSelect = document.getElementById("report-format");
+const reportMessage = document.getElementById("report-message");
+
+reportForm.addEventListener("submit", downloadReport);
+
+/*
+ * Rellena el desplegable de estudiantes de la pestaña Reports. Se llama cada
+ * vez que se recarga la lista de estudiantes y conserva la selección actual.
+ */
+function renderReportStudentOptions(students) {
+    const selected = reportStudentSelect.value;
+    reportStudentSelect.replaceChildren();
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "-- Select --";
+    reportStudentSelect.appendChild(placeholder);
+
+    for (const student of students) {
+        const option = document.createElement("option");
+        option.value = student.id;
+        option.textContent = student.name + " (#" + student.id + ")";
+        reportStudentSelect.appendChild(option);
+    }
+
+    for (const student of students) {
+        if (String(student.id) === selected) {
+            reportStudentSelect.value = selected;
+        }
+    }
+}
+
+/*
+ * Pide el informe al backend (GET /reports/students/{id}?format=...) y lo
+ * descarga como archivo. Se usa fetch + Blob en lugar de un enlace directo para
+ * poder mostrar el mensaje de error si el estudiante no existe o el servicio
+ * de informes no responde.
+ */
+async function downloadReport(event) {
+    event.preventDefault();
+
+    const studentId = reportStudentSelect.value;
+    const format = reportFormatSelect.value;
+
+    if (studentId === "") {
+        showReportMessage("Select a student first.", true);
+        return;
+    }
+
+    showReportMessage("Generating report...", false);
+
+    try {
+        const response = await fetch(
+            "/reports/students/" + studentId + "?format=" + encodeURIComponent(format));
+
+        if (!response.ok) {
+            showReportMessage(await readReportError(response), true);
+            return;
+        }
+
+        const blob = await response.blob();
+        const fileName = reportFileName(response, studentId, format);
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+
+        showReportMessage("Report downloaded: " + fileName, false);
+    } catch (error) {
+        showReportMessage("Could not generate the report.", true);
+    }
+}
+
+// Nombre del archivo: el que manda el servidor en Content-Disposition, o uno por defecto.
+function reportFileName(response, studentId, format) {
+    const header = response.headers.get("Content-Disposition") || "";
+    const match = header.match(/filename="([^"]+)"/);
+    if (match) {
+        return match[1];
+    }
+    return "informe_estudiante_" + studentId + "." + format;
+}
+
+async function readReportError(response) {
+    try {
+        const data = await response.json();
+        if (data.error) {
+            return data.error;
+        }
+    } catch (error) {
+        // la respuesta no era JSON; usamos el mensaje genérico
+    }
+    return "Unexpected error (HTTP " + response.status + ").";
+}
+
+function showReportMessage(text, isError) {
+    reportMessage.textContent = text;
+    reportMessage.className = isError ? "error" : "";
+}

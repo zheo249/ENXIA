@@ -41,6 +41,13 @@ public class Main {
                 new EnrollmentService(repository, subjectRepository, courseRepository);
         new EnrollmentController(enrollmentService, server);
 
+        // HU-06: informes academicos. El controlador solo conoce la fachada; la fachada
+        // coordina la factoria, el repositorio y el adaptador del microservicio Python.
+        ReportClient reportClient = new ReportClient(config.getReportServiceUrl());
+        ReportGenerator reportGenerator = new PythonReportAdapter(reportClient);
+        AcademicReportFacade reportFacade = new AcademicReportFacade(repository, reportGenerator);
+        server.createContext("/reports", new ReportController(reportFacade));
+
         server.createContext("/", new StaticFileHandler());
         server.start();
 
