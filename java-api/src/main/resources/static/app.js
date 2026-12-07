@@ -24,6 +24,12 @@ let currentStudents = [];
 let currentSubjects = [];
 
 const SUBJECT_DIFFICULTIES = ["EASY", "MEDIUM", "HARD"];
+const STRATEGY_LABELS = {
+    difficulty: "adjusted by difficulty",
+    basic: "basic",
+    history: "academic history"
+};
+
 const SUBJECT_LABELS = {
     EASY: "Fácil",
     MEDIUM: "Media",
@@ -437,7 +443,8 @@ async function requestPrediction(event) {
     result.textContent = "Requesting prediction...";
 
     try {
-        const response = await fetch("/students/" + studentId + "/prediction");
+        const strategy = document.getElementById("prediction-strategy").value;
+        const response = await fetch("/students/" + studentId + "/prediction?strategy=" + strategy);
         if (!response.ok) {
             const errorData = await response.json();
             result.textContent = errorData.error;
@@ -445,11 +452,12 @@ async function requestPrediction(event) {
         }
 
         const prediction = await response.json();
+        const strategyLabel = STRATEGY_LABELS[prediction.strategy] || prediction.strategy;
         result.replaceChildren();
 
         if (prediction.predictions && prediction.predictions.length > 0) {
             const title = document.createElement("strong");
-            title.textContent = "Predicted grades by subject:";
+            title.textContent = "Predicted grades by subject (method: " + strategyLabel + "):";
             result.appendChild(title);
 
             const ul = document.createElement("ul");
@@ -462,7 +470,7 @@ async function requestPrediction(event) {
             }
             result.appendChild(ul);
         } else {
-            result.textContent = "Predicted grade: " + prediction.predictedGrade;
+            result.textContent = "Predicted grade (method: " + strategyLabel + "): " + prediction.predictedGrade;
         }
     } catch (error) {
         result.textContent = "Could not request a prediction.";
