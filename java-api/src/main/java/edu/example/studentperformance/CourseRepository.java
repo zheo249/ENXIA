@@ -14,7 +14,7 @@ import java.util.List;
  * Tabla esperada: courses(id, name, start_date, end_date)
  * y enrollments.course_id como clave foranea hacia courses.id.
  */
-public class CourseRepository {
+public class CourseRepository implements Repository<Course, Integer> {
 
     private final Database database;
 
@@ -22,6 +22,7 @@ public class CourseRepository {
         this.database = database;
     }
 
+    @Override
     public List<Course> findAll() {
         String sql = "SELECT id, name, start_date, end_date FROM courses ORDER BY start_date DESC, id";
         try (Connection connection = database.getConnection();
@@ -37,7 +38,8 @@ public class CourseRepository {
         }
     }
 
-    public Course findById(int id) {
+    @Override
+    public Course findById(Integer id) {
         String sql = "SELECT id, name, start_date, end_date FROM courses WHERE id = ?";
         try (Connection connection = database.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -50,6 +52,7 @@ public class CourseRepository {
         }
     }
 
+    @Override
     public Course create(Course course) {
         String sql = "INSERT INTO courses (name, start_date, end_date) VALUES (?, ?, ?)";
         try (Connection connection = database.getConnection();
@@ -69,7 +72,8 @@ public class CourseRepository {
         }
     }
 
-    public boolean update(int id, Course course) {
+    @Override
+    public Course update(Integer id, Course course) {
         String sql = "UPDATE courses SET name = ?, start_date = ?, end_date = ? WHERE id = ?";
         try (Connection connection = database.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -77,13 +81,14 @@ public class CourseRepository {
             statement.setString(2, course.getStartDate());
             statement.setString(3, course.getEndDate());
             statement.setInt(4, id);
-            return statement.executeUpdate() > 0;
+            return statement.executeUpdate() > 0 ? course : null;
         } catch (SQLException exception) {
             throw new DataAccessException("Could not update course " + id, exception);
         }
     }
 
-    public boolean delete(int id) {
+    @Override
+    public boolean delete(Integer id) {
         String sql = "DELETE FROM courses WHERE id = ?";
         try (Connection connection = database.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {

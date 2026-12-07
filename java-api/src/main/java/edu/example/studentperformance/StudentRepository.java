@@ -12,13 +12,14 @@ import java.util.List;
 /**
  * Guarda y recupera estudiantes y sus matriculas (HU-04) en MySQL mediante JDBC.
  */
-public class StudentRepository {
+public class StudentRepository implements Repository<Student, Integer> {
     private final Database database;
 
     public StudentRepository(Database database) {
         this.database = database;
     }
 
+    @Override
     public List<Student> findAll() {
         String sql = "SELECT id, name, study_hours FROM students ORDER BY id";
         try (Connection connection = database.getConnection();
@@ -36,7 +37,8 @@ public class StudentRepository {
         }
     }
 
-    public Student findById(int id) {
+    @Override
+    public Student findById(Integer id) {
         String sql = "SELECT id, name, study_hours FROM students WHERE id = ?";
         try (Connection connection = database.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -54,6 +56,7 @@ public class StudentRepository {
         }
     }
 
+    @Override
     public Student create(Student student) {
         String sql = "INSERT INTO students (name, study_hours) VALUES (?, ?)";
         try (Connection connection = database.getConnection()) {
@@ -84,7 +87,8 @@ public class StudentRepository {
         }
     }
 
-    public Student update(int id, Student student) {
+    @Override
+    public Student update(Integer id, Student student) {
         String sql = "UPDATE students SET name = ?, study_hours = ? WHERE id = ?";
         try (Connection connection = database.getConnection()) {
             connection.setAutoCommit(false);
@@ -142,7 +146,8 @@ public class StudentRepository {
         }
     }
 
-    public boolean delete(int id) {
+    @Override
+    public boolean delete(Integer id) {
         String sql = "DELETE FROM students WHERE id = ?";
         try (Connection connection = database.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
