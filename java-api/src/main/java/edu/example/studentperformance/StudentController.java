@@ -531,12 +531,27 @@ private void handlePrediction(
             return;
         }
 
+        String strategy = StudentService.DEFAULT_STRATEGY;
+        String query = exchange.getRequestURI().getQuery();
+        if (query != null) {
+            for (String pair : query.split("&")) {
+                if (pair.startsWith("strategy=")) {
+                    strategy = pair.substring("strategy=".length());
+                }
+            }
+        }
+        if (!StudentService.STRATEGIES.contains(strategy)) {
+            sendError(exchange, 400, "Unknown strategy: " + strategy);
+            return;
+        }
+
         try {
             // Predicción general (primera matrícula o general si no tiene asignaturas)
-            double predictedGrade = service.predictGrade(id);
+            PredictionResult prediction = service.predictGrade(id, strategy);
+            double predictedGrade = prediction.predictedGrade();
 
             // Predicciones individualizadas para cada asignatura matriculada (HU-02)
-            var subjectPredictions = service.predictAllSubjects(id);
+            var subjectPredictions = service.predictAllSubjects(id, strategy);
 
             // Construimos el objeto JSON que devolveremos al navegador.
             JsonObject response = new JsonObject();
@@ -544,6 +559,7 @@ private void handlePrediction(
             response.addProperty("name", student.getName());
             response.addProperty("studyHours", student.getStudyHours());
             response.addProperty("predictedGrade", predictedGrade);
+            response.addProperty("strategy", prediction.strategy());
             response.add("predictions", gson.toJsonTree(subjectPredictions));
 
             // Ejemplo de respuesta:
@@ -552,6 +568,7 @@ private void handlePrediction(
             //     "name": "Ana",
             //     "studyHours": 70,
             //     "predictedGrade": 3.2,
+            //     "strategy": "difficulty",
             //     "predictions": [
             //         { "subjectId": 1, "subjectName": "Física", "difficulty": "dificil", "studyHours": 40, "predictedGrade": 3.2 },
             //         { "subjectId": 2, "subjectName": "Historia", "difficulty": "facil", "studyHours": 30, "predictedGrade": 3.6 }

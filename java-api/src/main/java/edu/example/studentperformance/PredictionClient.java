@@ -10,6 +10,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.Builder;
 import java.net.http.HttpResponse;
 import java.text.Normalizer;
+import java.util.List;
 
 /**
  * Encapsula la comunicación HTTP con el servicio de predicción escrito en
@@ -27,12 +28,16 @@ public class PredictionClient {
         gson = new Gson();
     }
 
-    public double requestPrediction(
+    public PredictionResult requestPrediction(
             double studyHours,
-            String difficulty) throws IOException, InterruptedException {
+            String difficulty,
+            String strategy,
+            List<Double> history) throws IOException, InterruptedException {
         JsonObject requestData = new JsonObject();
         requestData.addProperty("study_hours", studyHours);
         requestData.addProperty("type", normalizeDifficulty(difficulty));
+        requestData.addProperty("strategy", strategy);
+        requestData.add("history", gson.toJsonTree(history));
 
         URI predictionUri = URI.create(serviceUrl + "/predict");
         String requestBody = gson.toJson(requestData);
@@ -50,7 +55,9 @@ public class PredictionClient {
         }
 
         JsonObject responseData = gson.fromJson(response.body(), JsonObject.class);
-        return responseData.get("predicted_grade").getAsDouble();
+        return new PredictionResult(
+                responseData.get("predicted_grade").getAsDouble(),
+                responseData.get("strategy").getAsString());
     }
 
     private String normalizeDifficulty(String difficulty) {
