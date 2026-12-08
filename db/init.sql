@@ -44,3 +44,24 @@ CREATE TABLE IF NOT EXISTS enrollments (
     CONSTRAINT chk_enrollments_study_hours CHECK (study_hours >= 0),
     CONSTRAINT chk_enrollments_grade CHECK (grade IS NULL OR (grade >= 0 AND grade <= 10)) -- La nota debe estar entre 0 y 10
 );
+
+-- Tablas para la HU-03: Sistema de notificaciones mediante Observer
+CREATE TABLE IF NOT EXISTS notifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    event_type VARCHAR(50) NOT NULL,
+    student_id INT NOT NULL,
+    description TEXT NOT NULL,
+    event_date DATETIME NOT NULL,
+    CONSTRAINT fk_notifications_student FOREIGN KEY (student_id)
+        REFERENCES students(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS activity_history (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    event_type VARCHAR(50) NOT NULL,
+    student_id INT NOT NULL,
+    description TEXT NOT NULL,
+    event_date DATETIME NOT NULL,
+    CONSTRAINT fk_activity_student FOREIGN KEY (student_id)
+        REFERENCES students(id) ON DELETE CASCADE
+);
