@@ -53,7 +53,7 @@ subjectForm.addEventListener("submit", saveSubject);
 loadSubjects();
 loadStudents();
 loadCourses(); // Para la HU-01 (gestión de cursos académicos) practica 7
-
+loadNotifications();
 
 
 // ============================================================
@@ -829,6 +829,94 @@ async function showCourseApiError(response) {
 
 
 // ============================================================
+// NOTIFICACIONES ACADÉMICAS (HU-03)
+// ============================================================
+
+const notificationList = document.getElementById("notification-list");
+const notificationMessage = document.getElementById("notification-message");
+
+async function loadNotifications() {
+    try {
+        const response = await fetch("/notifications");
+
+        if (!response.ok) {
+            throw new Error("Could not load notifications.");
+        }
+
+        const notifications = await response.json();
+
+        renderNotifications(notifications);
+
+    } catch (error) {
+        notificationList.replaceChildren();
+
+        const errorMessage = document.createElement("p");
+        errorMessage.className = "error";
+        errorMessage.textContent = "Could not load notifications.";
+
+        notificationList.appendChild(errorMessage);
+    }
+}
+
+function renderNotifications(notifications) {
+    notificationList.replaceChildren();
+
+    // Mostrar primero los eventos más recientes.
+    notifications.sort((a, b) =>
+        new Date(b.dateTime) - new Date(a.dateTime)
+    );
+
+    if (notifications.length === 0) {
+        const emptyMessage = document.createElement("p");
+        emptyMessage.className = "muted";
+        emptyMessage.textContent = "No notifications yet.";
+
+        notificationList.appendChild(emptyMessage);
+        return;
+    }
+
+    for (const notification of notifications) {
+        const card = document.createElement("article");
+        card.className = "student-card";
+
+        const type = document.createElement("strong");
+
+        const eventLabels = {
+            NEW_ENROLLMENT: "Nueva matrícula",
+            NEW_GRADE: "Nueva calificación",
+            GRADE_UPDATED: "Calificación modificada"
+        };
+
+        type.textContent = eventLabels[notification.type]
+            || notification.type;
+
+        const student = document.createElement("p");
+        student.textContent = "Student ID: " + notification.studentId;
+
+        const description = document.createElement("p");
+        description.textContent = notification.description;
+
+        const date = document.createElement("p");
+        date.className = "muted";
+
+        const dateValue = new Date(notification.dateTime);
+
+        date.textContent = isNaN(dateValue.getTime())
+            ? notification.dateTime
+            : dateValue.toLocaleString("es-ES");
+
+        card.appendChild(type);
+        card.appendChild(student);
+        card.appendChild(description);
+        card.appendChild(date);
+
+        notificationList.appendChild(card);
+    }
+}
+
+
+
+// ============================================================
 // 4. PESTAÑAS (Students / Subjects / Courses)
 // ============================================================
 
@@ -872,6 +960,10 @@ for (const button of tabButtons) {
         const name = button.dataset.tab;
         showTab(name);
         history.replaceState(null, "", "#" + name);
+
+        if (name === "notifications") {
+            loadNotifications();
+        }
     });
 }
 
