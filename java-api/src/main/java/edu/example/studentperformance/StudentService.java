@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Set;
 
 public class StudentService {
+    public static final String DEFAULT_STRATEGY = "difficulty";
+    public static final Set<String> STRATEGIES = Set.of("basic", "difficulty", "history");
 
     private final StudentRepository repository;
     private final SubjectRepository subjectRepository;
@@ -188,9 +190,10 @@ public class StudentService {
                 if (subject != null) {
                     double grade = predictionClient.requestPrediction(
                             enrollment.getStudyHours(),
-                            subject.getDifficulty()
-                    );
-
+                            subject.getDifficulty(),
+                            strategy,
+                            previousGrades(student, enrollment)
+                    ).predictedGrade();
                     com.google.gson.JsonObject item = new com.google.gson.JsonObject();
                     item.addProperty("subjectId", subject.getId());
                     item.addProperty("subjectName", subject.getName());
@@ -205,22 +208,38 @@ public class StudentService {
         return results;
     }
 
-    public double predictGrade(int id) throws IOException, InterruptedException {
+    /**
+     * Mantiene compatibilidad con GET /students/{id}/prediction.
+     */
+    public PredictionResult predictGrade(int id, String strategy) throws IOException, InterruptedException {
         Student student = repository.findById(id);
 
         if (student == null) {
-            return -1;
+            return null;
         }
 
         if (student.getEnrollments() != null && !student.getEnrollments().isEmpty()) {
             Enrollment first = student.getEnrollments().get(0);
             Subject subject = subjectRepository.findById(first.getSubjectId());
             String difficulty = (subject != null) ? subject.getDifficulty() : "media";
-
-            return predictionClient.requestPrediction(first.getStudyHours(), difficulty);
+            return predictionClient.requestPrediction(
+                    first.getStudyHours(), difficulty, strategy, previousGrades(student, first));
         }
 
-        return predictionClient.requestPrediction(student.getStudyHours(), "media");
+        return predictionClient.requestPrediction(
+                student.getStudyHours(), "media", strategy, previousGrades(student, null));
+    }
+
+    private List<Double> previousGrades(Student student, Enrollment current) {
+        List<Double> grades = new java.util.ArrayList<>();
+        if (student.getEnrollments() != null) {
+            for (Enrollment enrollment : student.getEnrollments()) {
+                if (enrollment != current && enrollment.getGrade() != null) {
+                    grades.add(enrollment.getGrade());
+                }
+            }
+        }
+        return grades;
     }
 
     private boolean isValid(Student student) {

@@ -54,14 +54,28 @@
                         <button type="submit">Save student</button>
                         <button id="cancel-edit" class="secondary hidden" type="button">Cancel edit</button>
                     </div>
-                </form>
-                <p id="message" role="status"></p>
-            </section>
+                </fieldset>
 
-            <section class="panel">
-                <h2>Students</h2>
-                <div id="student-list"></div>
-            </section>
+                <div class="form-actions">
+                    <button type="submit">Save student</button>
+                    <button id="cancel-edit" class="secondary hidden" type="button">Cancel edit</button>
+                </div>
+            </form>
+            <p id="message" role="status"></p>
+        </section>
+
+        <section class="panel">
+            <h2>Students</h2>
+
+            <label for="prediction-strategy">Prediction method</label>
+            <select id="prediction-strategy">
+                <option value="difficulty">Adjusted by difficulty (default)</option>
+                <option value="basic">Basic (study hours only)</option>
+                <option value="history">Based on academic history</option>
+            </select>
+
+            <div id="student-list"></div>
+        </section>
         </div>
 
         <!-- SUBJECTS -->

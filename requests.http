@@ -40,3 +40,8 @@ DELETE http://localhost:8080/students/1
 
 ### Predict student performance
 GET http://localhost:8080/students/1/prediction
+
+###
+
+### Predict with a strategy (basic, difficulty or history; difficulty by default)
+GET http://localhost:8080/students/1/prediction?strategy=history
