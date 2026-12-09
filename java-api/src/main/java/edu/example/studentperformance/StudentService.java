@@ -172,7 +172,7 @@ public class StudentService {
         return repository.delete(id);
     }
 
-    public List<com.google.gson.JsonObject> predictAllSubjects(int studentId)
+    public List<com.google.gson.JsonObject> predictAllSubjects(int studentId, String strategy)
             throws IOException, InterruptedException {
 
         Student student = repository.findById(studentId);
