@@ -139,11 +139,14 @@ class EnrollmentServiceTest {
         // Arrange
         StudentService studentService = new StudentService(studentRepository,
                 subjectRepository, courseRepository, predictionClient, eventManager);
-        Student previous = student(
-                enrollment(10, 100, 5.0), enrollment(20, 100, 6.0), enrollment(10, 101, 7.5));
-        Student changes = student(
-                enrollment(10, 100, 9.0), enrollment(20, 100, 6.0), enrollment(10, 101, 7.5));
-        // Entre las tres matrículas cubren las asignaturas 10 y 20 y los cursos 100 y 101.
+        Student previous = new Student(STUDENT_ID, "Ana", 65.5);
+        previous.setEnrollments(new ArrayList<>(List.of(
+                new Enrollment(10, 100, "Curso 100", "Álgebra", "EASY", 12.5, 5.0),
+                new Enrollment(20, 100, "Curso 100", "Física", "HARD", 20.0, 6.0),
+                new Enrollment(10, 101, "Curso 101", "Álgebra", "MEDIUM", 33.0, 7.5))));
+        Student changes = copyStudent(previous);
+        changes.getEnrollments().get(0).setGrade(9.0);
+
         givenExistingSubjectAndCourse(10, 101);
         givenExistingSubjectAndCourse(20, 100);
         when(studentRepository.findById(STUDENT_ID)).thenReturn(previous);
@@ -160,13 +163,26 @@ class EnrollmentServiceTest {
         verify(studentRepository).update(eq(STUDENT_ID), saved.capture());
         List<Enrollment> enrollments = saved.getValue().getEnrollments();
         assertEquals(3, enrollments.size());
-        assertEnrollment(enrollments.get(0), 10, 100, 9.0);
-        assertEnrollment(enrollments.get(1), 20, 100, 6.0);
-        assertEnrollment(enrollments.get(2), 10, 101, 7.5);
+        assertEnrollment(enrollments.get(0), 10, 100, "Curso 100", "Álgebra",
+                "EASY", 12.5, 9.0);
+        assertEnrollment(enrollments.get(1), 20, 100, "Curso 100", "Física",
+                "HARD", 20.0, 6.0);
+        assertEnrollment(enrollments.get(2), 10, 101, "Curso 101", "Álgebra",
+                "MEDIUM", 33.0, 7.5);
 
         AcademicEvent event = capturedEvent();
         assertEquals(AcademicEvent.EventType.GRADE_UPDATED, event.getType());
         assertEquals(STUDENT_ID, event.getStudentId());
+        assertEquals(
+                "Calificación modificada de 5.0 a 9.0. Asignatura: 10, curso: 100",
+                event.getDescription());
+
+        assertEnrollment(previous.getEnrollments().get(0), 10, 100, "Curso 100",
+                "Álgebra", "EASY", 12.5, 5.0);
+        assertEnrollment(previous.getEnrollments().get(1), 20, 100, "Curso 100",
+                "Física", "HARD", 20.0, 6.0);
+        assertEnrollment(previous.getEnrollments().get(2), 10, 101, "Curso 101",
+                "Álgebra", "MEDIUM", 33.0, 7.5);
         verifyNoMoreInteractions(studentRepository, eventManager);
     }
 
@@ -188,11 +204,33 @@ class EnrollmentServiceTest {
                 "Asignatura " + subjectId, "MEDIUM", 10, grade);
     }
 
-    private void assertEnrollment(Enrollment enrollment, int subjectId, int courseId, Double grade) {
+    private Student copyStudent(Student student) {
+        Student copy = new Student(student.getId(), student.getName(), student.getStudyHours());
+        List<Enrollment> enrollments = new ArrayList<>();
+        for (Enrollment enrollment : student.getEnrollments()) {
+            enrollments.add(new Enrollment(
+                    enrollment.getSubjectId(),
+                    enrollment.getCourseId(),
+                    enrollment.getCourseName(),
+                    enrollment.getSubjectName(),
+                    enrollment.getDifficulty(),
+                    enrollment.getStudyHours(),
+                    enrollment.getGrade()));
+        }
+        copy.setEnrollments(enrollments);
+        return copy;
+    }
+
+    private void assertEnrollment(Enrollment enrollment, int subjectId, int courseId,
+            String courseName, String subjectName, String difficulty,
+            double studyHours, Double grade) {
         assertEquals(subjectId, enrollment.getSubjectId());
         assertEquals(courseId, enrollment.getCourseId());
+        assertEquals(courseName, enrollment.getCourseName());
+        assertEquals(subjectName, enrollment.getSubjectName());
+        assertEquals(difficulty, enrollment.getDifficulty());
+        assertEquals(studyHours, enrollment.getStudyHours());
         assertEquals(grade, enrollment.getGrade());
-        assertEquals(10, enrollment.getStudyHours());
     }
 
     private AcademicEvent capturedEvent() {
