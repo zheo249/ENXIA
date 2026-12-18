@@ -19,15 +19,24 @@ public class Main {
         StudentRepository repository = new StudentRepository(database);
         SubjectRepository subjectRepository = new SubjectRepository(database);
         CourseRepository courseRepository = new CourseRepository(database);
+        
+        // HU-03: Sistema de notificaciones mediante Observer
+        NotificationRepository notificationRepository = new NotificationRepository(database);
+        ActivityRepository activityRepository = new ActivityRepository(database);
+        AcademicEventManager eventManager = new AcademicEventManager();
+        eventManager.addObserver(new NotificationObserver(notificationRepository));
+        eventManager.addObserver(new ActivityObserver(activityRepository));
 
         // en desarrollo local se utiliza localhost.
         String predictionServiceUrl = config.getPredictionServiceUrl();
         PredictionClient predictionClient = new PredictionClient(predictionServiceUrl);
-        StudentService service = new StudentService(repository, subjectRepository, courseRepository, predictionClient);
+        StudentService service = new StudentService(repository, subjectRepository, courseRepository, predictionClient, eventManager);
         StudentController controller = new StudentController(service);
 
         HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
         server.createContext("/students", controller);
+        server.createContext("/notifications",
+            new NotificationController(notificationRepository));
         
         SubjectService subjectService = new SubjectService(subjectRepository);
         SubjectController subjectController = new SubjectController(subjectService);
@@ -38,7 +47,7 @@ public class Main {
 
         // --- GESTIÓN DE MATRÍCULAS E HISTORIAL (HU-02 Tarea 2) ---
         EnrollmentService enrollmentService =
-                new EnrollmentService(repository, subjectRepository, courseRepository);
+                new EnrollmentService(repository, subjectRepository, courseRepository, eventManager);
         new EnrollmentController(enrollmentService, server);
 
         // HU-06: informes academicos. El controlador solo conoce la fachada; la fachada

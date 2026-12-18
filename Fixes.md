@@ -60,3 +60,6 @@ detalle de la sentencia SQL, su resultado y el efecto de quitarla esta en
 - El POST de matricula con JSON `null` podria responder 500.
 - La capa Java maneja predicciones como `double`, por lo que podria serializar
   valores enteros con `.0`.
+
+## Bonues
+usar framework spring y angular o react

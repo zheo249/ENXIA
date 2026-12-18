@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * Guarda y recupera asignaturas en MySQL mediante JDBC.
  */
-public class SubjectRepository {
+public class SubjectRepository implements Repository<Subject, Integer> {
 
     private final Database database;
 
@@ -19,6 +19,7 @@ public class SubjectRepository {
         this.database = database;
     }
 
+    @Override
     public List<Subject> findAll() {
         String sql = "SELECT id, name, difficulty FROM subjects ORDER BY id";
         try (Connection connection = database.getConnection();
@@ -35,7 +36,8 @@ public class SubjectRepository {
         }
     }
 
-    public Subject findById(int id) {
+    @Override
+    public Subject findById(Integer id) {
         String sql = "SELECT id, name, difficulty FROM subjects WHERE id = ?";
         try (Connection connection = database.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -51,6 +53,7 @@ public class SubjectRepository {
         }
     }
 
+    @Override
     public Subject create(Subject subject) {
         String sql = "INSERT INTO subjects (name, difficulty) VALUES (?, ?)";
         try (Connection connection = database.getConnection();
@@ -68,6 +71,36 @@ public class SubjectRepository {
             return subject;
         } catch (SQLException exception) {
             throw new DataAccessException("Could not create subject", exception);
+        }
+    }
+
+    @Override
+    public Subject update(Integer id, Subject subject) {
+        String sql = "UPDATE subjects SET name = ?, difficulty = ? WHERE id = ?";
+        try (Connection connection = database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, subject.getName());
+            statement.setString(2, toDbDifficulty(subject.getDifficulty()));
+            statement.setInt(3, id);
+            if (statement.executeUpdate() == 0) {
+                return null;
+            }
+            subject.setId(id);
+            return subject;
+        } catch (SQLException exception) {
+            throw new DataAccessException("Could not update subject " + id, exception);
+        }
+    }
+
+    @Override
+    public boolean delete(Integer id) {
+        String sql = "DELETE FROM subjects WHERE id = ?";
+        try (Connection connection = database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, id);
+            return statement.executeUpdate() > 0;
+        } catch (SQLException exception) {
+            throw new DataAccessException("Could not delete subject " + id, exception);
         }
     }
 
