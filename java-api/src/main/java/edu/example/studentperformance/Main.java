@@ -54,7 +54,7 @@ public class Main {
         // coordina la factoria, el repositorio y el adaptador del microservicio Python.
         ReportClient reportClient = new ReportClient(config.getReportServiceUrl());
         ReportGenerator reportGenerator = new PythonReportAdapter(reportClient);
-        AcademicReportFacade reportFacade = new AcademicReportFacade(repository, reportGenerator);
+        AcademicReportFacade reportFacade = new AcademicReportFacade(repository, courseRepository, predictionClient,  reportGenerator);
         server.createContext("/reports", new ReportController(reportFacade));
 
         server.createContext("/", new StaticFileHandler());

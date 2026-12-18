@@ -979,7 +979,9 @@ const reportForm = document.getElementById("report-form");
 const reportStudentSelect = document.getElementById("report-student");
 const reportFormatSelect = document.getElementById("report-format");
 const reportMessage = document.getElementById("report-message");
-
+const reportStatistics = document.getElementById("report-statistics");
+const reportPredictions = document.getElementById("report-predictions");
+const reportSummary = document.getElementById("report-summary");
 reportForm.addEventListener("submit", downloadReport);
 
 /*
@@ -1028,9 +1030,14 @@ async function downloadReport(event) {
 
     showReportMessage("Generating report...", false);
 
+    // Formato + información adicional elegida (cada casilla es independiente)
+    const params = new URLSearchParams({ format });
+    if (reportStatistics.checked) params.set("statistics", "true");
+    if (reportPredictions.checked) params.set("predictions", "true");
+    if (reportSummary.checked) params.set("summary", "true");
+
     try {
-        const response = await fetch(
-            "/reports/students/" + studentId + "?format=" + encodeURIComponent(format));
+        const response = await fetch("/reports/students/" + studentId + "?" + params.toString());
 
         if (!response.ok) {
             showReportMessage(await readReportError(response), true);
