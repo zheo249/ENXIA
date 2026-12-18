@@ -13,10 +13,9 @@ public class Student {
     private double studyHours;
     private List<Enrollment> enrollments = new ArrayList<>();
 
-    public Student() {
-    }
 
     public Student(int id, String name, double studyHours) {
+        validateName(name);
         this.id = id;
         this.name = name;
         this.studyHours = studyHours;
@@ -36,6 +35,7 @@ public class Student {
     }
 
     public void setName(String name) {
+        validateName(name);
         this.name = name;
     }
 
@@ -53,5 +53,15 @@ public class Student {
 
     public void setEnrollments(List<Enrollment> enrollments) {
         this.enrollments = enrollments != null ? enrollments : new ArrayList<>();
+    }
+    
+    
+    public void validateName(String name){
+    
+    if(name == null || name.trim().isEmpty()){
+    
+        throw new IllegalArgumentException("El nombre del estudiante es obligatorio");
+    }
+    
     }
 }

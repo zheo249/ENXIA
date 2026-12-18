@@ -1,4 +1,6 @@
 package edu.example.studentperformance;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * Representa una solicitud de informe academico de un estudiante.
@@ -29,5 +31,11 @@ public abstract class AcademicReport {
     /** Nombre del archivo de descarga, por ejemplo: informe_estudiante_3.csv */
     public String getFileName() {
         return "informe_estudiante_" + studentId + "." + getFileExtension();
+    }
+    
+        /** Secciones adicionales del informe. El informe basico no añade ninguna. */
+
+    public Map<String,Object> getAdditionalSections(Student student){
+        return new LinkedHashMap<>();
     }
 }

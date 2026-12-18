@@ -16,7 +16,7 @@ import java.text.Normalizer;
  * Python.
  */
 
-public class PredictionClient {
+public class PredictionClient implements GradePredictor{
     private final String serviceUrl;
     private final HttpClient httpClient;
     private final Gson gson;
@@ -26,10 +26,12 @@ public class PredictionClient {
         httpClient = HttpClient.newHttpClient();
         gson = new Gson();
     }
-
+    
+    @Override
     public double requestPrediction(
-            double studyHours,
-            String difficulty) throws IOException, InterruptedException {
+            
+        double studyHours,
+        String difficulty) throws IOException, InterruptedException {
         JsonObject requestData = new JsonObject();
         requestData.addProperty("study_hours", studyHours);
         requestData.addProperty("type", normalizeDifficulty(difficulty));

@@ -119,7 +119,7 @@
         <div id="tab-reports" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-reports">
         <section class="panel">
             <h2>Academic report</h2>
-            <p class="muted">Select a student and a format to download their full academic history (enrollments, courses, study hours and grades).</p>
+            <p class="muted">Select a student and a format to download their full academic history (enrollments, courses, study hours and grades). Optionally add extra information.</p>
             <form id="report-form">
                 <label for="report-student">Student</label>
                 <select id="report-student" required>
@@ -131,6 +131,19 @@
                     <option value="csv">CSV</option>
                     <option value="json">JSON</option>
                 </select>
+
+                <fieldset class="subjects-fieldset">
+                    <legend>Additional information</legend>
+                    <label class="enrollment-label">
+                        <input id="report-statistics" type="checkbox"> Academic statistics
+                    </label>
+                    <label class="enrollment-label">
+                        <input id="report-predictions" type="checkbox"> Academic predictions
+                    </label>
+                    <label class="enrollment-label">
+                        <input id="report-summary" type="checkbox"> Performance summary
+                    </label>
+                </fieldset>
 
                 <div class="form-actions">
                     <button type="submit">Download report</button>
