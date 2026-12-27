@@ -1,4 +1,4 @@
-package edu.example.studentperformance;
+ package edu.example.studentperformance;
 
 import com.sun.net.httpserver.HttpServer;
 
@@ -34,21 +34,20 @@ public class Main {
         StudentController controller = new StudentController(service);
 
         HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
-        server.createContext("/students", controller);
         server.createContext("/notifications",
             new NotificationController(notificationRepository));
         
         SubjectService subjectService = new SubjectService(subjectRepository);
         SubjectController subjectController = new SubjectController(subjectService);
-        server.createContext("/subjects", subjectController);
+        server.createContext("/api/subjects", subjectController);
         
         CourseService courseService = new CourseService(courseRepository);
-        server.createContext("/courses", new CourseController(courseService));
+        server.createContext("/api/courses", new CourseController(courseService));
 
         // --- GESTIÓN DE MATRÍCULAS E HISTORIAL (HU-02 Tarea 2) ---
         EnrollmentService enrollmentService =
                 new EnrollmentService(repository, subjectRepository, courseRepository, eventManager);
-        new EnrollmentController(enrollmentService, server);
+        new EnrollmentController(enrollmentService, controller, server);
 
         // HU-06: informes academicos. El controlador solo conoce la fachada; la fachada
         // coordina la factoria, el repositorio y el adaptador del microservicio Python.

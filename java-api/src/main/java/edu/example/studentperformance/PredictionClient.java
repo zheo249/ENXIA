@@ -99,4 +99,4 @@ public class PredictionClient implements GradePredictor {
             default -> "media";
         };
     }
-}
+} 

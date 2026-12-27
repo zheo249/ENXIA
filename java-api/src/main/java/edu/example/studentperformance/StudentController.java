@@ -167,7 +167,8 @@ public class StudentController implements HttpHandler {
 
         // Obtenemos la ruta solicitada.
         // Por ejemplo: "/students/1/prediction".
-        String path = exchange.getRequestURI().getPath();
+        // "/api/students/1" se trata como "/students/1"
+        String path = exchange.getRequestURI().getPath().replaceFirst("^/api", "");
 
         // Dividimos la ruta utilizando "/" como separador.
         //

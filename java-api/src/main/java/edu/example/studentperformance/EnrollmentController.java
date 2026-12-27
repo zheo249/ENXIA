@@ -14,8 +14,11 @@ import java.util.List;
 public class EnrollmentController implements HttpHandler {
     private final EnrollmentService enrollmentService;
     private final Gson gson = new Gson();
+    private final HttpHandler studentController;
 
-    public EnrollmentController(EnrollmentService enrollmentService, HttpServer server) {
+    public EnrollmentController(EnrollmentService enrollmentService,
+            HttpHandler studentController, HttpServer server) {
+        this.studentController = studentController;
         this.enrollmentService = enrollmentService;
         server.createContext("/api/students", this);
     }
@@ -24,6 +27,12 @@ public class EnrollmentController implements HttpHandler {
     public void handle(HttpExchange exchange) throws IOException {
         String method = exchange.getRequestMethod();
         String path = exchange.getRequestURI().getPath();
+
+        // /api/students lo comparten estudiantes y matrículas
+        if (!path.matches("^/api/students/\\d+/enrollments$")) {
+            studentController.handle(exchange);
+            return;
+        }
 
         exchange.getResponseHeaders().add("Access-Control-Allow-Origin", "*");
         exchange.getResponseHeaders().add("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS");

@@ -87,7 +87,7 @@ public class CourseController implements HttpHandler {
 
     /** "/courses" -> null; "/courses/3" -> 3. */
     private Integer extractId(String path) {
-        String rest = path.substring("/courses".length());
+        String rest = path.substring("/api/courses".length());
         if (rest.startsWith("/")) {
             rest = rest.substring(1);
         }
