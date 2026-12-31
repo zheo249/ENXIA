@@ -39,7 +39,8 @@ public class StudentService {
         if (!isValid(student)) {
             return null;
         }
-
+        
+        student.setName(student.getName().trim());
         Student createdStudent = repository.create(student);
 
         if (createdStudent != null && createdStudent.getEnrollments() != null) {
@@ -83,7 +84,8 @@ public class StudentService {
         if (!isValid(student)) {
             return null;
         }
-
+        
+        student.setName(student.getName().trim());
         Student updatedStudent = repository.update(id, student);
 
         // Solo notificamos si el guardado se ha completado correctamente.
@@ -246,6 +248,7 @@ public class StudentService {
         if (student == null) {
             return false;
         }
+        
 
         if (student.getName() == null || student.getName().trim().isEmpty()) {
             return false;

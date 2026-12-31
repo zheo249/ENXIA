@@ -167,7 +167,8 @@ public class StudentController implements HttpHandler {
 
         // Obtenemos la ruta solicitada.
         // Por ejemplo: "/students/1/prediction".
-        String path = exchange.getRequestURI().getPath();
+        // "/api/students/1" se trata como "/students/1"
+        String path = exchange.getRequestURI().getPath().replaceFirst("^/api", "");
 
         // Dividimos la ruta utilizando "/" como separador.
         //
@@ -389,7 +390,7 @@ public class StudentController implements HttpHandler {
         }
 
 
-        // --------------------------------------------------------
+// --------------------------------------------------------
         // CASO 2: PUT /students/{id}
         // --------------------------------------------------------
 
@@ -405,29 +406,29 @@ public class StudentController implements HttpHandler {
                 return;
             }
 
-            // Leemos los nuevos datos del cuerpo de la petición.
-            //
-            // readStudent() convierte el JSON recibido
-            // en un objeto Student.
-            //
-            // Después, StudentService actualiza al estudiante
-            // utilizando el identificador indicado en la URL.
             JsonObject body = gson.fromJson(
                     new InputStreamReader(exchange.getRequestBody(), StandardCharsets.UTF_8),
                     JsonObject.class
             );
-            if (body == null || !body.has("enrollments") || body.get("enrollments").isJsonNull()) {
-                sendError(
-                        exchange,
-                        400,
-                        "The enrollments field is required. Use [] to remove all enrollments"
-                );
+            if (body == null) {
+                sendError(exchange, 400, "Invalid JSON input");
                 return;
             }
-            Student updatedStudent = service.updateStudent(
-                    id,
-                    gson.fromJson(body, Student.class)
-            );
+
+            Student input = gson.fromJson(body, Student.class);
+            if (input == null) {
+                sendError(exchange, 400, "Invalid JSON input");
+                return;
+            }
+
+            if (!body.has("enrollments") || body.get("enrollments").isJsonNull()) {
+                input.setEnrollments(existingStudent.getEnrollments());
+            }
+            if (!body.has("studyHours") || body.get("studyHours").isJsonNull()) {
+                input.setStudyHours(existingStudent.getStudyHours());
+            }
+
+            Student updatedStudent = service.updateStudent(id, input);
 
             // Si el servicio devuelve null, los nuevos datos
             // no cumplen las reglas de validación.

@@ -10,9 +10,10 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Endpoint REST de informes academicos (HU-06):
+ * Endpoint REST de informes academicos (HU-06 y HU-04):
  *
  *   GET /reports/students/{id}?format=csv|json
+ *       [&statistics=true][&predictions=true][&summary=true]
  *
  * No conoce repositorios, factoria ni microservicios: solo traduce HTTP a una
  * llamada a la fachada y el resultado (o el error) otra vez a HTTP.
@@ -42,9 +43,14 @@ public class ReportController implements HttpHandler {
             }
 
             int studentId = Integer.parseInt(path.substring(PATH_PREFIX.length()));
-            String format = queryParameter(exchange.getRequestURI().getRawQuery(), "format");
+            String rawQuery = exchange.getRequestURI().getRawQuery();
+            String format = queryParameter(rawQuery, "format");
+            ReportOptions options = new ReportOptions(
+                    isEnabled(rawQuery, "statistics"),
+                    isEnabled(rawQuery, "predictions"),
+                    isEnabled(rawQuery, "summary"));
 
-            GeneratedReport report = facade.generateReport(studentId, format);
+            GeneratedReport report = facade.generateReport(studentId, format, options);
             sendReport(exchange, report);
 
         } catch (NumberFormatException exception) {
@@ -101,5 +107,10 @@ public class ReportController implements HttpHandler {
             }
         }
         return null;
+    }
+
+    // true solo si el parametro vale "true"; si falta o tiene otro valor, esta desactivado.
+    private boolean isEnabled(String rawQuery, String name) {
+        return "true".equalsIgnoreCase(queryParameter(rawQuery, name));
     }
 }

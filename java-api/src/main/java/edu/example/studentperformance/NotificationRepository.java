@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package edu.example.studentperformance;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -15,7 +16,6 @@ import java.util.List;
  *
  * @author Acer
  */
-
 public class NotificationRepository {
 
     private final Database database;
@@ -25,7 +25,7 @@ public class NotificationRepository {
     }
 
     public void save(AcademicEvent event) {
-        String sql = "INSERT INTO notifications "
+        String sql = "INSERT INTO academic_notifications "
                 + "(event_type, student_id, description, event_date) "
                 + "VALUES (?, ?, ?, ?)";
 
@@ -47,7 +47,7 @@ public class NotificationRepository {
 
     public List<AcademicEvent> findAll() {
         String sql = "SELECT event_type, student_id, description, event_date "
-                + "FROM notifications ORDER BY event_date DESC, id DESC";
+                + "FROM academic_notifications ORDER BY event_date DESC, id DESC";
 
         List<AcademicEvent> events = new ArrayList<>();
 
@@ -57,10 +57,10 @@ public class NotificationRepository {
 
             while (rows.next()) {
                 AcademicEvent event = new AcademicEvent(
-                AcademicEvent.EventType.valueOf(rows.getString("event_type")),
-                    rows.getInt("student_id"),
-                    rows.getString("description"),
-                    rows.getTimestamp("event_date").toLocalDateTime()
+                        AcademicEvent.EventType.valueOf(rows.getString("event_type")),
+                        rows.getInt("student_id"),
+                        rows.getString("description"),
+                        rows.getTimestamp("event_date").toLocalDateTime()
                 );
 
                 events.add(event);
@@ -74,4 +74,3 @@ public class NotificationRepository {
         return events;
     }
 }
-

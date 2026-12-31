@@ -18,10 +18,11 @@ public class Subject {
     private String name;
     private String difficulty;
 
-    public Subject() {
-    }
+    private static final java.util.Set<String> VALID_DIFFICULTIES = java.util.Set.of("EASY", "MEDIUM", "HARD");
 
     public Subject(int id, String name, String difficulty) {
+        validateName(name);
+        validateDifficulty(difficulty);
         this.id = id;
         this.name = name;
         this.difficulty = difficulty;
@@ -40,6 +41,7 @@ public class Subject {
     }
 
     public void setName(String name) {
+        validateName(name);
         this.name = name;
     }
 
@@ -48,7 +50,29 @@ public class Subject {
     }
 
     public void setDifficulty(String difficulty) {
+        validateDifficulty(difficulty);
         this.difficulty = difficulty;
+    }
+    
+    public void validateName(String name){
+    
+    if(name == null || name.trim().isEmpty()){
+        throw new IllegalArgumentException("El nombre de la asignatura es obligatorio");
+        
+        }
+    }
+    
+    public void validateDifficulty(String difficulty){
+    
+        if(difficulty == null){
+        
+            throw new IllegalArgumentException("La dificultad no puede ser nula");
+        }
+        
+        if(!VALID_DIFFICULTIES.contains(difficulty)){
+        
+            throw new IllegalArgumentException("Dificultad no valida :(" + difficulty);
+        }
     }
 }
 

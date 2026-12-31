@@ -62,7 +62,7 @@ loadNotifications();
 
 async function loadStudents() {
     try {
-        const response = await fetch("/students");
+        const response = await fetch("/api/students");
         const students = await response.json();
         currentStudents = students;
         renderStudents(students);
@@ -283,7 +283,7 @@ async function saveStudent(event) {
         enrollments: allEnrollments
     };
 
-    const url = id === "" ? "/students" : "/students/" + id;
+    const url = id === "" ? "/api/students" : "/api/students/" + id;
     const method = id === "" ? "POST" : "PUT";
 
     try {
@@ -422,7 +422,7 @@ async function deleteStudent(event) {
     const studentId = event.currentTarget.dataset.studentId;
 
     try {
-        const response = await fetch("/students/" + studentId, {
+        const response = await fetch("/api/students/" + studentId, {
             method: "DELETE"
         });
 
@@ -445,7 +445,7 @@ async function requestPrediction(event) {
 
     try {
         const strategy = document.getElementById("prediction-strategy").value;
-        const response = await fetch("/students/" + studentId + "/prediction?strategy=" + strategy);
+        const response = await fetch("/api/students/" + studentId + "/prediction?strategy=" + strategy);
         if (!response.ok) {
             const errorData = await response.json();
             result.textContent = errorData.error;
@@ -520,7 +520,7 @@ async function saveSubject(event) {
     };
 
     try {
-        const response = await fetch("/subjects", {
+        const response = await fetch("/api/subjects", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -602,7 +602,7 @@ function renderSubjects(subjects) {
 
 async function loadSubjects() {
     try {
-        const response = await fetch("/subjects");
+        const response = await fetch("/api/subjects");
         if (!response.ok) {
             await showSubjectApiError(response);
             return;
@@ -658,7 +658,7 @@ function formatToYYYYMMDD(dmyDate) {
 
 async function loadCourses() {
     try {
-        const response = await fetch("/courses");
+        const response = await fetch("/api/courses");
         if (!response.ok) {
             await showCourseApiError(response);
             return;
@@ -706,7 +706,7 @@ async function saveCourse(event) {
         endDate: courseEndDateInput.value
     };
 
-    const url = id === "" ? "/courses" : "/courses/" + id;
+    const url = id === "" ? "/api/courses" : "/api/courses/" + id;
     const method = id === "" ? "POST" : "PUT";
 
     try {
@@ -786,7 +786,7 @@ function startEditCourse(course) {
 
 async function deleteCourse(courseId) {
     try {
-        const response = await fetch("/courses/" + courseId, {
+        const response = await fetch("/api/courses/" + courseId, {
             method: "DELETE"
         });
 
@@ -979,7 +979,9 @@ const reportForm = document.getElementById("report-form");
 const reportStudentSelect = document.getElementById("report-student");
 const reportFormatSelect = document.getElementById("report-format");
 const reportMessage = document.getElementById("report-message");
-
+const reportStatistics = document.getElementById("report-statistics");
+const reportPredictions = document.getElementById("report-predictions");
+const reportSummary = document.getElementById("report-summary");
 reportForm.addEventListener("submit", downloadReport);
 
 /*
@@ -1028,9 +1030,14 @@ async function downloadReport(event) {
 
     showReportMessage("Generating report...", false);
 
+    // Formato + información adicional elegida (cada casilla es independiente)
+    const params = new URLSearchParams({ format });
+    if (reportStatistics.checked) params.set("statistics", "true");
+    if (reportPredictions.checked) params.set("predictions", "true");
+    if (reportSummary.checked) params.set("summary", "true");
+
     try {
-        const response = await fetch(
-            "/reports/students/" + studentId + "?format=" + encodeURIComponent(format));
+        const response = await fetch("/reports/students/" + studentId + "?" + params.toString());
 
         if (!response.ok) {
             showReportMessage(await readReportError(response), true);

@@ -20,7 +20,7 @@ public class ActivityRepository {
     }
 
     public void save(AcademicEvent event) {
-        String sql = "INSERT INTO activity_history "
+        String sql = "INSERT INTO academic_activity_log "
                 + "(event_type, student_id, description, event_date) "
                 + "VALUES (?, ?, ?, ?)";
 

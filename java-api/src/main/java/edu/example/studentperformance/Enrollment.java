@@ -17,6 +17,7 @@ public class Enrollment {
     }
 
     public Enrollment(int subjectId, String subjectName, String difficulty, double studyHours) {
+        validateStudyHours(studyHours);
         this.subjectId = subjectId;
         this.subjectName = subjectName;
         this.difficulty = difficulty;
@@ -52,12 +53,14 @@ public class Enrollment {
     }
 
     public void setStudyHours(double studyHours) {
+        validateStudyHours(studyHours);
         this.studyHours = studyHours;
     }
 
     public Enrollment(int subjectId, int courseId, String courseName,
                       String subjectName, String difficulty, double studyHours, Double grade) {
         this(subjectId, subjectName, difficulty, studyHours);
+        validateGrade(grade);
         this.courseId = courseId;
         this.courseName = courseName;
         this.grade = grade;
@@ -84,6 +87,20 @@ public class Enrollment {
     }
 
     public void setGrade(Double grade) {
+        validateGrade(grade);
         this.grade = grade;
+    }
+    
+    private void validateStudyHours(double studyHours){
+    
+        if(studyHours < 0){
+        
+            throw new IllegalArgumentException("Las horas de estudio no pueden ser menores que 0");
+        }
+    }
+    private void validateGrade(Double grade) {
+    if (grade != null && (grade < 0.0 || grade > 10.0)) {
+        throw new IllegalArgumentException("La calificación debe estar entre 0 y 10");
+        }
     }
 }

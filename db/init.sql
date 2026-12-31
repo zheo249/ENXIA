@@ -38,30 +38,25 @@ CREATE TABLE IF NOT EXISTS enrollments (
     CONSTRAINT fk_enrollments_student FOREIGN KEY (student_id)
         REFERENCES students (id) ON DELETE CASCADE,
     CONSTRAINT fk_enrollments_subject FOREIGN KEY (subject_id)
-        REFERENCES subjects (id) ON DELETE CASCADE,
+        REFERENCES subjects (id) ON DELETE RESTRICT, -- Impide borrar una asignatura si tiene matrículas (HU-01)
     CONSTRAINT fk_enrollments_course FOREIGN KEY (course_id)
         REFERENCES courses (id) ON DELETE RESTRICT, -- Impide borrar un curso si tiene matrículas (HU-01)
     CONSTRAINT chk_enrollments_study_hours CHECK (study_hours >= 0),
     CONSTRAINT chk_enrollments_grade CHECK (grade IS NULL OR (grade >= 0 AND grade <= 10)) -- La nota debe estar entre 0 y 10
 );
 
--- Tablas para la HU-03: Sistema de notificaciones mediante Observer
-CREATE TABLE IF NOT EXISTS notifications (
+CREATE TABLE IF NOT EXISTS academic_notifications (
     id INT AUTO_INCREMENT PRIMARY KEY,
     event_type VARCHAR(50) NOT NULL,
     student_id INT NOT NULL,
     description TEXT NOT NULL,
-    event_date DATETIME NOT NULL,
-    CONSTRAINT fk_notifications_student FOREIGN KEY (student_id)
-        REFERENCES students(id) ON DELETE CASCADE
+    event_date DATETIME NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS activity_history (
+CREATE TABLE IF NOT EXISTS academic_activity_log (
     id INT AUTO_INCREMENT PRIMARY KEY,
     event_type VARCHAR(50) NOT NULL,
     student_id INT NOT NULL,
     description TEXT NOT NULL,
-    event_date DATETIME NOT NULL,
-    CONSTRAINT fk_activity_student FOREIGN KEY (student_id)
-        REFERENCES students(id) ON DELETE CASCADE
+    event_date DATETIME NOT NULL
 );
