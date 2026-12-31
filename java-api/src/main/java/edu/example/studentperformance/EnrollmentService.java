@@ -19,12 +19,9 @@ public class EnrollmentService {
         this.eventManager = eventManager;
     }
 
-    public List<Enrollment> getStudentEnrollments(int studentId) {
-        if (studentRepository.findById(studentId) == null) {
-            throw new NotFoundException("Estudiante no encontrado");
-        }
-        return studentRepository.findEnrollmentsByStudentId(studentId);
-    }
+public List<Enrollment> getStudentEnrollments(int studentId) {
+    return studentRepository.findEnrollmentsByStudentId(studentId);
+}
 
     
 public void createEnrollment(int studentId, Enrollment enrollment) {
